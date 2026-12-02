@@ -332,7 +332,7 @@ friendlyName:'Anas Control Center'
 });
 if(error)throw error;
 pendingEnrollFactor=data.id;
-$('totpQr').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data.totp.qr_code);
+$('totpQr').src=data.totp.qr_code;
 $('totpSecret').textContent='المفتاح اليدوي (احتفظ به سرياً): '+data.totp.secret;
 show('enrollSetup');
 msg('امسح رمز QR، ثم أدخل الرمز الحالي من تطبيق المصادقة.');
