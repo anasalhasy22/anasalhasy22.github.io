@@ -322,13 +322,24 @@ setBusy(true);
 try{
 const {data:listed,error:listedError}=await client.auth.mfa.listFactors();
 if(listedError)throw listedError;
-for(const factor of (listed.totp||[]).filter(item=>item.status==='unverified')){
+const factors=listed.totp||[];
+const verified=factors.find(item=>item.status==='verified');
+if(verified){
+const {data:challenge,error:challengeError}=await client.auth.mfa.challenge({factorId:verified.id});
+if(challengeError)throw challengeError;
+pendingFactor=verified.id;
+pendingChallenge=challenge.id;
+hide('enroll');hide('enrollSetup');show('mfa');
+msg('يوجد عامل مصادقة موثّق بالفعل. أدخل الرمز من تطبيق المصادقة لإكمال الدخول.');
+return;
+}
+for(const factor of factors.filter(item=>item.status==='unverified')){
 const {error:removeError}=await client.auth.mfa.unenroll({factorId:factor.id});
 if(removeError)throw removeError;
 }
 const {data,error}=await client.auth.mfa.enroll({
 factorType:'totp',
-friendlyName:'Anas Control Center'
+friendlyName:'Anas Control Center '+Date.now()
 });
 if(error)throw error;
 pendingEnrollFactor=data.id;
