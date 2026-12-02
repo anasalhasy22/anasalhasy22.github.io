@@ -355,7 +355,7 @@ finally{setBusy(false)}
 
 $('confirmEnrollBtn').addEventListener('click',async()=>{
 const code=$('enrollCode').value.trim();
-if(!/^\\d{6}$/.test(code)){msg('أدخل رمزاً صحيحاً من 6 أرقام.');return}
+if(!/^\d{6}$/.test(code)){msg('أدخل رمزاً صحيحاً من 6 أرقام.');return}
 if(!pendingEnrollFactor){msg('ابدأ إعداد تطبيق المصادقة من جديد.');return}
 setBusy(true);
 try{
