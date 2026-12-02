@@ -1,0 +1,1 @@
+window.SUPABASE_CONFIG = { url: 'https://hjygltswbmvbzimizhlj.supabase.co', key: 'sb_publishable_L2iPTIjrXlX45_0LoJDCFA_LkZbpt8r' };

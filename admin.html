@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>مركز الإدارة | أنس الحاسي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#eee;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(440px,100%);background:#1b1b1b;border:1px solid #333;border-radius:16px;padding:28px}
+h1{font-size:23px;margin:0 0 8px;color:#f28c28}p{color:#aaa;line-height:1.7}
+label{display:block;margin:18px 0 7px}input{width:100%;padding:13px;border:1px solid #444;border-radius:8px;background:#111;color:white;font-size:16px}
+button{width:100%;padding:13px;margin-top:18px;border:0;border-radius:8px;background:#f28c28;color:#111;font-weight:bold;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.hidden{display:none!important}#message{padding:12px;border-radius:8px;background:#292929;margin-top:16px;line-height:1.6;overflow-wrap:anywhere}.muted{font-size:13px;color:#888}
+
+/* Admin dashboard layout */
+body:has(#dashboard:not(.hidden)){display:block;padding:24px}
+body:has(#dashboard:not(.hidden)) main{width:min(1440px,100%);margin:0 auto}
+#dashboard h2{color:#f28c28;font-size:25px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:22px 0}
+.stat{background:#242424;border:1px solid #383838;border-radius:12px;padding:17px;min-width:0}
+.stat small{display:block;color:#aaa;font-size:13px;margin-bottom:12px}
+.stat strong{display:block;color:#f28c28;font-size:23px;overflow-wrap:anywhere}
+#adminNav{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+#adminNav button{width:auto;flex:1 1 130px;margin:0}
+.admin-panel{background:#1b1b1b;border:1px solid #383838;border-radius:13px;padding:20px;margin:16px 0;min-height:130px}
+.admin-panel h3{color:#f28c28;margin-top:0}
+#logoutBtn{max-width:220px;background:#393939;color:#fff}
+@media(max-width:600px){
+body:has(#dashboard:not(.hidden)){padding:10px}
+body:has(#dashboard:not(.hidden)) main{padding:16px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{padding:12px}
+.stat strong{font-size:19px}
+.admin-panel{padding:13px;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>مركز الإدارة</h1>
+<p>تسجيل دخول محمي بالتحقق الثنائي.</p>
+
+<section id="login">
+<label for="email">البريد الإلكتروني</label>
+<input id="email" type="email" autocomplete="username" required>
+<label for="password">كلمة المرور</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button id="loginBtn">تسجيل الدخول</button>
+</section>
+
+<section id="mfa" class="hidden">
+<p>أدخل رمز التحقق المكوّن من 6 أرقام من تطبيق المصادقة.</p>
+<label for="code">رمز TOTP</label>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+<button id="verifyBtn">تحقق</button>
+</section>
+
+<section id="dashboard" class="hidden">
+<h2>مركز التحكم</h2>
+<p>تم التحقق من هوية المدير ومستوى المصادقة.</p>
+<div class="stats" id="summary">
+<div class="stat"><small>إجمالي المقبوضات</small><strong id="total_received">—</strong></div>
+<div class="stat"><small>إجمالي المصروفات</small><strong id="total_expenses">—</strong></div>
+<div class="stat"><small>صافي التدفق النقدي</small><strong id="net_cash_profit">—</strong></div>
+<div class="stat"><small>قيمة العقود</small><strong id="contracts_total">—</strong></div>
+<div class="stat"><small>المبالغ المتبقية</small><strong id="total_remaining">—</strong></div>
+<div class="stat"><small>طلبات جديدة</small><strong id="new_requests">—</strong></div>
+<div class="stat"><small>طلبات مفتوحة</small><strong id="open_requests">—</strong></div>
+<div class="stat"><small>مشاريع نشطة</small><strong id="active_projects">—</strong></div>
+<div class="stat"><small>مشاريع مكتملة</small><strong id="completed_projects">—</strong></div>
+<div class="stat"><small>مشاريع متأخرة</small><strong id="overdue_projects">—</strong></div>
+<div class="stat"><small>عدد العملاء</small><strong id="clients_count">—</strong></div>
+</div>
+<nav id="adminNav">
+<button data-panel="requestsPanel">الطلبات</button>
+<button data-panel="projectsPanel">المشاريع</button>
+<button data-panel="clientsPanel">العملاء</button>
+<button data-panel="financePanel">المالية</button>
+<button id="refreshBtn">تحديث البيانات</button>
+</nav>
+<section id="requestsPanel" class="admin-panel">
+<h3>الطلبات</h3>
+<div id="requestsContent">لم يتم تحميل الطلبات بعد.</div>
+</section>
+<section id="projectsPanel" class="admin-panel hidden">
+<h3>المشاريع</h3>
+<div id="projectsContent">لم يتم تحميل المشاريع بعد.</div>
+</section>
+<section id="clientsPanel" class="admin-panel hidden">
+<h3>العملاء</h3>
+<div id="clientsContent">لم يتم تحميل العملاء بعد.</div>
+</section>
+<section id="financePanel" class="admin-panel hidden">
+<h3>المالية</h3>
+<div id="financeContent">لم يتم تحميل البيانات المالية بعد.</div>
+</section>
+<button id="logoutBtn">تسجيل الخروج</button>
+</section>
+
+<div id="message" role="status" aria-live="polite">جارٍ تجهيز صفحة الدخول...</div>
+</main>
+
+<script src="./supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const show=(id)=>$(id).classList.remove('hidden');
+const hide=(id)=>$(id).classList.add('hidden');
+const msg=(text)=>{$('message').textContent=text};
+let client=null;
+let pendingFactor=null;
+let pendingChallenge=null;
+
+function setBusy(busy){
+['loginBtn','verifyBtn','logoutBtn'].forEach(id=>{
+$(id).disabled=busy;
+});
+}
+
+function esc(value){
+return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function money(value){
+return new Intl.NumberFormat('ar-LY',{minimumFractionDigits:2,maximumFractionDigits:3}).format(Number(value||0))+' د.ل';
+}
+function renderRows(container,rows,columns){
+if(!rows||!rows.length){$(container).textContent='لا توجد سجلات حالياً.';return}
+const head=columns.map(c=>'<th>'+esc(c.label)+'</th>').join('');
+const body=rows.map(row=>{
+const cells=columns.map(c=>'<td>'+esc(c.format?c.format(row[c.key]):row[c.key]??'—')+'</td>').join('');
+if(container!=='requestsContent')return '<tr>'+cells+'</tr>';
+const id=esc(row.id);
+const actions=row.status==='accepted'
+?'<button type="button" data-request-action="convert" data-request-id="'+id+'">تحويل إلى مشروع</button>'
+:row.status==='converted'||row.status==='rejected'
+?'—'
+:'<button type="button" data-request-action="accept" data-request-id="'+id+'">قبول الطلب</button>';
+return '<tr>'+cells+'<td>'+actions+'</td></tr>';
+}).join('');
+$(container).innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:right;min-width:650px"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+async function loadDashboard(){
+msg('جارٍ تحميل بيانات لوحة الإدارة...');
+const summaryResult=await client.from('v_dashboard_summary').select('*').single();
+if(summaryResult.error){
+msg('تعذر تحميل الملخص: '+summaryResult.error.message);
+}else{
+const s=summaryResult.data||{};
+['total_received','total_expenses','net_cash_profit','contracts_total','total_remaining'].forEach(k=>$(k).textContent=money(s[k]));
+['new_requests','open_requests','active_projects','completed_projects','overdue_projects','clients_count'].forEach(k=>$(k).textContent=String(s[k]??0));
+}
+const results=await Promise.all([
+client.from('requests').select('id,request_no,customer_name,phone,business_name,service_type,service_name,preferred_date,status,created_at').order('created_at',{ascending:false}).limit(50),
+client.from('v_project_financials').select('*').order('created_at',{ascending:false}).limit(50),
+client.from('v_client_summary').select('*').order('first_contact_date',{ascending:false}).limit(50),
+client.from('payments').select('amount,paid_at,type,method,note,project_id').order('paid_at',{ascending:false}).limit(50),
+client.from('expenses').select('amount,spent_at,category,description,project_id').order('spent_at',{ascending:false}).limit(50)
+]);
+const [requests,projects,clients,payments,expenses]=results;
+if(requests.error) $('requestsContent').textContent='تعذر تحميل الطلبات: '+requests.error.message;
+else renderRows('requestsContent',requests.data,[
+{key:'request_no',label:'رقم الطلب'},{key:'customer_name',label:'العميل'},
+{key:'phone',label:'الهاتف'},{key:'service_type',label:'نوع الخدمة'},
+{key:'service_name',label:'الخدمة'},{key:'preferred_date',label:'التاريخ المفضل'},
+{key:'status',label:'الحالة'},{key:'created_at',label:'تاريخ الاستلام'}
+]);
+if(projects.error) $('projectsContent').textContent='تعذر تحميل المشاريع: '+projects.error.message;
+else renderRows('projectsContent',projects.data,[
+{key:'project_no',label:'رقم المشروع'},{key:'project_name',label:'المشروع'},
+{key:'client_name',label:'العميل'},{key:'service_type',label:'نوع الخدمة'},
+{key:'status',label:'الحالة'},{key:'contract_value',label:'قيمة العقد',format:money},
+{key:'received',label:'المقبوض',format:money},{key:'remaining',label:'المتبقي',format:money},
+{key:'expenses',label:'المصروفات',format:money}
+]);
+if(clients.error) $('clientsContent').textContent='تعذر تحميل العملاء: '+clients.error.message;
+else renderRows('clientsContent',clients.data,[
+{key:'full_name',label:'اسم العميل'},{key:'phone',label:'الهاتف'},
+{key:'email',label:'البريد'},{key:'business_name',label:'النشاط'},
+{key:'projects_count',label:'المشاريع'},{key:'requests_count',label:'الطلبات'},
+{key:'contracts_total',label:'قيمة العقود',format:money},
+{key:'received',label:'المقبوض',format:money},{key:'remaining',label:'المتبقي',format:money}
+]);
+if(payments.error||expenses.error){
+$('financeContent').textContent='تعذر تحميل المالية: '+(payments.error?.message||expenses.error?.message);
+}else{
+const paymentRows=(payments.data||[]).map(x=>({...x,kind:'مقبوضات',date:x.paid_at,detail:x.type||x.method||x.note||'—'}));
+const expenseRows=(expenses.data||[]).map(x=>({...x,kind:'مصروفات',date:x.spent_at,detail:x.category||x.description||'—'}));
+const financeRows=[...paymentRows,...expenseRows].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+renderRows('financeContent',financeRows,[
+{key:'kind',label:'النوع'},{key:'date',label:'التاريخ'},
+{key:'detail',label:'التفاصيل'},{key:'amount',label:'المبلغ',format:money},
+{key:'project_id',label:'رقم المشروع'}
+]);
+}
+msg('انتهى تحميل البيانات. إذا ظهر خطأ في قسم معين فتحقق من صلاحياته أو اسم الـ View.');
+}
+async function handleRequestAction(action,id){
+const rowButton=document.querySelector('[data-request-id="'+id+'"]');
+if(rowButton&&rowButton.disabled)return;
+if(action==='accept'){
+if(!confirm('هل تريد قبول هذا الطلب؟'))return;
+try{
+let {data,error}=await client.rpc('accept_request',{p_request_id:id,p_link_client_id:null});
+if(error&&String(error.message||'').includes('email_match_requires_admin_confirmation')){
+const clientId=prompt('هذا البريد مرتبط بعميل آخر برقم هاتف مختلف. تحقق من العميل الصحيح في سجلات العملاء، ثم أدخل معرّف العميل UUID للربط. اتركه فارغاً للإلغاء:','');
+if(clientId===null||!clientId.trim())return;
+const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+if(!uuidPattern.test(clientId.trim())){
+msg('معرّف العميل ليس UUID صالحاً.');
+return;
+}
+({data,error}=await client.rpc('accept_request',{p_request_id:id,p_link_client_id:clientId.trim()}));
+}
+if(error)throw error;
+msg('تم قبول الطلب وربطه بالعميل. معرّف العميل: '+data);
+await loadDashboard();
+}catch(error){
+msg('تعذر قبول الطلب: '+(error.message||'خطأ غير معروف'));
+}
+return;
+}
+if(action==='convert'){
+const projectName=prompt('اسم المشروع (اتركه فارغاً لاستخدام الاسم التلقائي):','');
+if(projectName===null)return;
+const valueText=prompt('قيمة العقد بالدينار الليبي:','0');
+if(valueText===null)return;
+const value=Number(valueText);
+if(!Number.isFinite(value)||value<0||value>=1000000000){
+msg('قيمة العقد غير صحيحة.');
+return;
+}
+const startDate=prompt('تاريخ البداية بصيغة YYYY-MM-DD (اختياري):','');
+if(startDate===null)return;
+const dueDate=prompt('تاريخ التسليم بصيغة YYYY-MM-DD (اختياري):','');
+if(dueDate===null)return;
+const description=prompt('وصف المشروع (اختياري):','');
+if(description===null)return;
+try{
+const {data,error}=await client.rpc('convert_request_to_project',{
+p_request_id:id,
+p_project_name:projectName.trim()||null,
+p_contract_value:value,
+p_start_date:startDate.trim()||null,
+p_due_date:dueDate.trim()||null,
+p_description:description.trim()||null
+});
+if(error)throw error;
+msg('تم تحويل الطلب إلى مشروع. معرّف المشروع: '+data);
+await loadDashboard();
+}catch(error){
+msg('تعذر تحويل الطلب: '+(error.message||'خطأ غير معروف'));
+}
+}
+}
+async function verifyAdmin(){
+const {data:assurance,error:assuranceError}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+if(assuranceError)throw assuranceError;
+
+if(assurance.currentLevel!=='aal2'){
+const {data:factors,error}=await client.auth.mfa.listFactors();
+if(error)throw error;
+const factor=(factors.totp||[]).find(item=>item.status==='verified');
+if(!factor){
+hide('login');hide('dashboard');hide('mfa');
+msg('لا يوجد عامل TOTP موثّق لهذا الحساب. يجب إكمال تسجيل عامل المصادقة أولاً.');
+return;
+}
+const {data:challenge,error:challengeError}=await client.auth.mfa.challenge({factorId:factor.id});
+if(challengeError)throw challengeError;
+pendingFactor=factor.id;
+pendingChallenge=challenge.id;
+hide('login');hide('dashboard');show('mfa');
+msg('أدخل رمز المصادقة لإكمال التحقق بمستوى aal2.');
+return;
+}
+
+const {data:isAdmin,error:adminError}=await client.rpc('is_admin');
+if(adminError)throw adminError;
+if(isAdmin!==true){
+hide('login');hide('mfa');hide('dashboard');
+msg('تم تسجيل الدخول، لكن هذا الحساب غير مصرح له بدخول لوحة الإدارة.');
+return;
+}
+hide('login');hide('mfa');show('dashboard');
+msg('تم التحقق بنجاح. مستوى المصادقة aal2 وصلاحية المدير مؤكدة.');
+loadDashboard();
+}
+
+$('loginBtn').addEventListener('click',async()=>{
+const email=$('email').value.trim();
+const password=$('password').value;
+if(!email||!password){msg('أدخل البريد الإلكتروني وكلمة المرور.');return}
+setBusy(true);
+try{
+const {error}=await client.auth.signInWithPassword({email,password});
+if(error)throw error;
+await verifyAdmin();
+}catch(error){msg('تعذر تسجيل الدخول: '+(error.message||'خطأ غير معروف'))}
+finally{setBusy(false)}
+});
+
+$('verifyBtn').addEventListener('click',async()=>{
+const code=$('code').value.trim();
+if(!/^\d{6}$/.test(code)){msg('أدخل رمزاً صحيحاً من 6 أرقام.');return}
+if(!pendingFactor||!pendingChallenge){msg('انتهت جلسة التحقق. أعد تسجيل الدخول.');return}
+setBusy(true);
+try{
+const {error}=await client.auth.mfa.verify({
+factorId:pendingFactor,
+challengeId:pendingChallenge,
+code
+});
+if(error)throw error;
+pendingFactor=null;pendingChallenge=null;
+$('code').value='';
+await verifyAdmin();
+}catch(error){msg('فشل التحقق: '+(error.message||'رمز غير صحيح'))}
+finally{setBusy(false)}
+});
+
+$('logoutBtn').addEventListener('click',async()=>{
+setBusy(true);
+try{
+const {error}=await client.auth.signOut();
+if(error)throw error;
+hide('dashboard');hide('mfa');show('login');
+msg('تم تسجيل الخروج.');
+}catch(error){msg('تعذر تسجيل الخروج: '+error.message)}
+finally{setBusy(false)}
+});
+
+$('adminNav').querySelectorAll('[data-panel]').forEach(button=>{
+button.addEventListener('click',()=>{
+document.querySelectorAll('.admin-panel').forEach(panel=>hide(panel.id));
+show(button.dataset.panel);
+});
+});
+$('refreshBtn').addEventListener('click',()=>loadDashboard().catch(error=>msg('تعذر تحديث البيانات: '+error.message)));
+document.addEventListener('click',event=>{
+const button=event.target.closest('[data-request-action]');
+if(!button)return;
+handleRequestAction(button.dataset.requestAction,button.dataset.requestId);
+});
+async function init(){
+if(!window.SUPABASE_CONFIG||!window.SUPABASE_CONFIG.url||!window.SUPABASE_CONFIG.key){
+msg('إعداد Supabase غير مكتمل. تحقق من supabase-config.js.');
+return;
+}
+if(!window.supabase||!window.supabase.createClient){
+msg('تعذر تحميل مكتبة Supabase JS.');
+return;
+}
+client=window.supabase.createClient(
+window.SUPABASE_CONFIG.url,
+window.SUPABASE_CONFIG.key,
+{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+);
+const {data:{session},error}=await client.auth.getSession();
+if(error)throw error;
+if(session)await verifyAdmin();
+else msg('أدخل بيانات حساب المدير للمتابعة.');
+}
+init().catch(error=>msg('تعذر تهيئة الصفحة: '+(error.message||'خطأ غير معروف')));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111111">
+<title>متابعة الطلب | أنس الحاسي</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#191919;--line:#303030;--text:#f5f5f5;--muted:#aaa;--accent:#f28c28;--ok:#65c58a;--bad:#e17b70}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#382313 0,transparent 48%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;display:flex;justify-content:center;padding:28px 16px}
+main{width:100%;max-width:650px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.brand{font-size:14px;color:var(--muted);letter-spacing:.3px}
+.brand strong{color:var(--accent);font-size:17px}
+button{font:inherit;cursor:pointer}
+#lang{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,5vw,34px);box-shadow:0 18px 60px #0005}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:bold;letter-spacing:1px}
+h1{font-size:clamp(25px,5vw,34px);margin:12px 0}
+.sub{color:var(--muted);line-height:1.8;margin:0 0 24px}
+#message{padding:14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);line-height:1.8}
+#message.error{color:var(--bad);border-color:#713c36}
+#message.good{color:var(--ok);border-color:#315a40}
+#content[hidden]{display:none}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.meta div{background:#111;border:1px solid var(--line);border-radius:10px;padding:13px;min-width:0}
+.meta small{display:block;color:var(--muted);margin-bottom:8px}
+.meta strong{display:block;overflow-wrap:anywhere;line-height:1.6}
+.status{display:inline-block;color:var(--accent);border:1px solid #805020;border-radius:20px;padding:5px 12px;font-size:13px}
+h2{font-size:17px;margin:28px 0 18px}
+.timeline{list-style:none;padding:0;margin:0}
+.timeline li{position:relative;padding:0 25px 23px 0;border-right:2px solid var(--line);margin-right:7px}
+.timeline li:last-child{border-right-color:transparent;padding-bottom:0}
+.timeline li:before{content:"";position:absolute;right:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--panel)}
+.timeline strong{display:block;margin-bottom:6px}
+.timeline time{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.action{background:var(--accent);color:#171717;border:0;border-radius:10px;padding:11px 17px;font-weight:bold}
+.action:disabled{opacity:.55;cursor:wait}
+footer{text-align:center;color:#777;font-size:12px;margin:22px 0}
+@media(max-width:440px){.meta{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><strong>أنس الحاسي</strong><br><span data-i18n="brand">مركز متابعة الطلبات</span></div>
+<button id="lang" type="button">English</button>
+</header>
+<section class="card">
+<div class="eyebrow" data-i18n="eyebrow">CUSTOMER REQUEST TRACKING</div>
+<h1 data-i18n="title">متابعة حالة طلبك</h1>
+<p class="sub" data-i18n="subtitle">يمكنك الاطلاع على آخر حالة لطلبك وسجل التحديثات.</p>
+<div id="message" role="status" aria-live="polite">جارٍ التحقق من رابط المتابعة…</div>
+<div id="content" hidden>
+<div class="meta">
+<div><small data-i18n="requestNo">رقم الطلب</small><strong id="requestNo">—</strong></div>
+<div><small data-i18n="currentStatus">الحالة الحالية</small><strong><span id="status" class="status">—</span></strong></div>
+<div><small data-i18n="serviceType">نوع الخدمة</small><strong id="serviceType">—</strong></div>
+<div><small data-i18n="serviceName">الخدمة</small><strong id="serviceName">—</strong></div>
+<div style="grid-column:1/-1"><small data-i18n="receivedAt">تاريخ استلام الطلب</small><strong id="receivedAt">—</strong></div>
+</div>
+<h2 data-i18n="history">سجل حالة الطلب</h2>
+<ol class="timeline" id="timeline"></ol>
+<div class="actions"><button class="action" id="refresh" type="button" data-i18n="refresh">تحديث الحالة</button></div>
+</div>
+</section>
+<footer data-i18n="footer">هذه الصفحة مخصصة لمتابعة حالة الطلب فقط.</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var API="https://hjygltswbmvbzimizhlj.supabase.co/functions/v1/tracking-view";
+var messages={
+ar:{brand:"مركز متابعة الطلبات",eyebrow:"CUSTOMER REQUEST TRACKING",title:"متابعة حالة طلبك",subtitle:"يمكنك الاطلاع على آخر حالة لطلبك وسجل التحديثات.",requestNo:"رقم الطلب",currentStatus:"الحالة الحالية",serviceType:"نوع الخدمة",serviceName:"الخدمة",receivedAt:"تاريخ استلام الطلب",history:"سجل حالة الطلب",refresh:"تحديث الحالة",footer:"هذه الصفحة مخصصة لمتابعة حالة الطلب فقط.",loading:"جارٍ جلب حالة الطلب…",invalid:"رابط المتابعة غير صالح أو لم يعد متاحاً. تحقق من الرابط الذي وصلك.",unavailable:"تعذر جلب حالة الطلب حالياً. حاول مرة أخرى لاحقاً.",received:"تم استلام الطلب",under_review:"قيد المراجعة",accepted:"تم قبول الطلب",rejected:"تم رفض الطلب",dateError:"غير متاح",noHistory:"لا توجد تحديثات مسجلة بعد.",updated:"تم تحديث حالة الطلب.",language:"English"},
+en:{brand:"Request Tracking Center",eyebrow:"CUSTOMER REQUEST TRACKING",title:"Track your request",subtitle:"View the latest status of your request and its update history.",requestNo:"Request number",currentStatus:"Current status",serviceType:"Service type",serviceName:"Service",receivedAt:"Request received",history:"Request history",refresh:"Refresh status",footer:"This page is only for tracking your request.",loading:"Retrieving request status…",invalid:"This tracking link is invalid or no longer available. Check the link you received.",unavailable:"The request status is temporarily unavailable. Please try again later.",received:"Request received",under_review:"Under review",accepted:"Request accepted",rejected:"Request rejected",dateError:"Unavailable",noHistory:"No status updates have been recorded yet.",updated:"Request status updated.",language:"العربية"}
+};
+var lang=(navigator.language||"").toLowerCase().startsWith("ar")?"ar":"en";
+var token=location.hash.slice(1);
+var message=document.getElementById("message");
+var content=document.getElementById("content");
+var refresh=document.getElementById("refresh");
+var busy=false;
+function tr(key){return messages[lang][key]||key}
+function applyLanguage(){
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=tr(el.getAttribute("data-i18n"))});
+document.getElementById("lang").textContent=tr("language");
+}
+function showMessage(key,type){
+message.textContent=tr(key);
+message.className=type||"";
+}
+function safeText(id,value){
+document.getElementById(id).textContent=typeof value==="string"&&value.trim()?value:"—";
+}
+function formatDate(value){
+if(typeof value!=="string")return tr("dateError");
+var date=new Date(value);
+if(!Number.isFinite(date.getTime()))return tr("dateError");
+return new Intl.DateTimeFormat(lang==="ar"?"ar-LY":"en-GB",{dateStyle:"medium",timeStyle:"short"}).format(date);
+}
+function statusLabel(value){
+return ["received","under_review","accepted","rejected"].includes(value)?tr(value):"—";
+}
+function render(data){
+if(!data||typeof data!=="object")throw new Error("invalid");
+safeText("requestNo",data.request_no);
+safeText("serviceType",data.service_type);
+safeText("serviceName",data.service_name);
+safeText("receivedAt",formatDate(data.received_at));
+document.getElementById("status").textContent=statusLabel(data.status);
+var list=document.getElementById("timeline");
+list.replaceChildren();
+var timeline=Array.isArray(data.timeline)?data.timeline:[];
+timeline.forEach(function(item){
+if(!item||typeof item!=="object")return;
+var li=document.createElement("li");
+var strong=document.createElement("strong");
+var time=document.createElement("time");
+strong.textContent=statusLabel(item.status);
+time.textContent=formatDate(item.at);
+li.append(strong,time);
+list.appendChild(li);
+});
+if(!timeline.length){
+var li=document.createElement("li");
+li.textContent=tr("noHistory");
+list.appendChild(li);
+}
+message.hidden=true;
+content.hidden=false;
+}
+async function load(){
+if(busy)return;
+busy=true;
+refresh.disabled=true;
+showMessage("loading");
+try{
+if(!/^[A-Za-z0-9_-]{43}$/.test(token)||!window.crypto||!crypto.subtle)throw new Error("invalid");
+var bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));
+var hash=Array.from(new Uint8Array(bytes)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+var response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",referrerPolicy:"no-referrer",body:JSON.stringify({token_hash:hash})});
+var result=await response.json().catch(function(){return null});
+if(!response.ok||!result||result.ok!==true)throw new Error("unavailable");
+if(!result.data)throw new Error("invalid");
+render(result.data);
+}catch(error){
+content.hidden=true;
+message.hidden=false;
+showMessage(error.message==="invalid"?"invalid":"unavailable","error");
+}finally{
+busy=false;
+refresh.disabled=false;
+}
+}
+document.getElementById("lang").addEventListener("click",function(){
+lang=lang==="ar"?"en":"ar";
+applyLanguage();
+if(!content.hidden&&window.lastData)render(window.lastData);
+});
+var originalRender=render;
+render=function(data){window.lastData=data;originalRender(data)};
+refresh.addEventListener("click",load);
+applyLanguage();
+load();
+})();
+</script>
+</body>
+</html>
