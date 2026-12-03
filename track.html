@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -31,12 +31,30 @@ h1{font-size:clamp(25px,5vw,34px);margin:12px 0}
 .meta strong{display:block;overflow-wrap:anywhere;line-height:1.6}
 .status{display:inline-block;color:var(--accent);border:1px solid #805020;border-radius:20px;padding:5px 12px;font-size:13px}
 h2{font-size:17px;margin:28px 0 18px}
+.status.bad{color:var(--bad);border-color:#713c36}
 .timeline{list-style:none;padding:0;margin:0}
-.timeline li{position:relative;padding:0 25px 23px 0;border-right:2px solid var(--line);margin-right:7px}
-.timeline li:last-child{border-right-color:transparent;padding-bottom:0}
-.timeline li:before{content:"";position:absolute;right:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--panel)}
-.timeline strong{display:block;margin-bottom:6px}
-.timeline time{color:var(--muted);font-size:12px}
+.timeline li{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:14px;padding-bottom:26px}
+.timeline li:last-child{padding-bottom:0}
+.timeline li:not(:last-child):before{content:"";position:absolute;inset-inline-start:18px;top:38px;bottom:-2px;width:2px;background:var(--line)}
+.timeline li.done:not(:last-child):before{background:var(--accent)}
+.timeline li.toRej:not(:last-child):before{background:repeating-linear-gradient(var(--bad) 0 5px,transparent 5px 10px)}
+.timeline .node{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#141414;border:2px solid var(--line);color:var(--muted);font-weight:bold;font-size:15px;line-height:1}
+.timeline .done .node{background:var(--accent);border-color:var(--accent);color:#171717}
+.timeline .current .node{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 5px rgba(242,140,40,.15),0 0 24px rgba(242,140,40,.35);animation:tlPulse 2.4s ease-in-out infinite}
+.timeline .current.final .node{background:var(--accent);color:#171717;animation:none}
+.timeline .rejected .node{background:var(--bad);border-color:var(--bad);color:#171717;box-shadow:0 0 0 5px rgba(225,123,112,.15)}
+.timeline .next .node{opacity:.65}
+.timeline .body{min-width:0;padding-top:5px}
+.timeline .t{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:bold;line-height:1.6}
+.timeline .next .t{color:var(--muted);font-weight:normal}
+.timeline .chip{font-size:11px;font-weight:bold;border:1px solid #805020;color:var(--accent);background:rgba(242,140,40,.1);border-radius:20px;padding:1px 9px}
+.timeline .rejected .chip{border-color:#713c36;color:var(--bad);background:rgba(225,123,112,.1)}
+.timeline time{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.timeline .rejected .body{border:1px solid #713c36;background:rgba(225,123,112,.07);border-radius:12px;padding:11px 14px}
+.timeline .rejected .t{color:var(--bad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes tlPulse{50%{box-shadow:0 0 0 9px rgba(242,140,40,.05),0 0 30px rgba(242,140,40,.5)}}
+@media(prefers-reduced-motion:reduce){.timeline .current .node{animation:none}}
 .actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
 .action{background:var(--accent);color:#171717;border:0;border-radius:10px;padding:11px 17px;font-weight:bold}
 .action:disabled{opacity:.55;cursor:wait}
@@ -75,8 +93,8 @@ footer{text-align:center;color:#777;font-size:12px;margin:22px 0}
 "use strict";
 var API="https://hjygltswbmvbzimizhlj.supabase.co/functions/v1/tracking-view";
 var messages={
-ar:{brand:"مركز متابعة الطلبات",eyebrow:"CUSTOMER REQUEST TRACKING",title:"متابعة حالة طلبك",subtitle:"يمكنك الاطلاع على آخر حالة لطلبك وسجل التحديثات.",requestNo:"رقم الطلب",currentStatus:"الحالة الحالية",serviceType:"نوع الخدمة",serviceName:"الخدمة",receivedAt:"تاريخ استلام الطلب",history:"سجل حالة الطلب",refresh:"تحديث الحالة",footer:"هذه الصفحة مخصصة لمتابعة حالة الطلب فقط.",loading:"جارٍ جلب حالة الطلب…",invalid:"رابط المتابعة غير صالح أو لم يعد متاحاً. تحقق من الرابط الذي وصلك.",unavailable:"تعذر جلب حالة الطلب حالياً. حاول مرة أخرى لاحقاً.",received:"تم استلام الطلب",under_review:"قيد المراجعة",accepted:"تم قبول الطلب",rejected:"تم رفض الطلب",dateError:"غير متاح",noHistory:"لا توجد تحديثات مسجلة بعد.",updated:"تم تحديث حالة الطلب.",language:"English"},
-en:{brand:"Request Tracking Center",eyebrow:"CUSTOMER REQUEST TRACKING",title:"Track your request",subtitle:"View the latest status of your request and its update history.",requestNo:"Request number",currentStatus:"Current status",serviceType:"Service type",serviceName:"Service",receivedAt:"Request received",history:"Request history",refresh:"Refresh status",footer:"This page is only for tracking your request.",loading:"Retrieving request status…",invalid:"This tracking link is invalid or no longer available. Check the link you received.",unavailable:"The request status is temporarily unavailable. Please try again later.",received:"Request received",under_review:"Under review",accepted:"Request accepted",rejected:"Request rejected",dateError:"Unavailable",noHistory:"No status updates have been recorded yet.",updated:"Request status updated.",language:"العربية"}
+ar:{brand:"مركز متابعة الطلبات",eyebrow:"CUSTOMER REQUEST TRACKING",title:"متابعة حالة طلبك",subtitle:"يمكنك الاطلاع على آخر حالة لطلبك وسجل التحديثات.",requestNo:"رقم الطلب",currentStatus:"الحالة الحالية",serviceType:"نوع الخدمة",serviceName:"الخدمة",receivedAt:"تاريخ استلام الطلب",history:"مراحل الطلب",refresh:"تحديث الحالة",footer:"هذه الصفحة مخصصة لمتابعة حالة الطلب فقط.",loading:"جارٍ جلب حالة الطلب…",invalid:"رابط المتابعة غير صالح أو لم يعد متاحاً. تحقق من الرابط الذي وصلك.",unavailable:"تعذر جلب حالة الطلب حالياً. حاول مرة أخرى لاحقاً.",received:"تم استلام الطلب",under_review:"قيد المراجعة",accepted:"تمت الموافقة على الطلب",now:"الحالية",finalState:"حالة نهائية",stDone:"مكتملة",stNext:"قادمة",rejected:"تم رفض الطلب",dateError:"غير متاح",noHistory:"لا توجد تحديثات مسجلة بعد.",updated:"تم تحديث حالة الطلب.",language:"English"},
+en:{brand:"Request Tracking Center",eyebrow:"CUSTOMER REQUEST TRACKING",title:"Track your request",subtitle:"View the latest status of your request and its update history.",requestNo:"Request number",currentStatus:"Current status",serviceType:"Service type",serviceName:"Service",receivedAt:"Request received",history:"Request progress",refresh:"Refresh status",footer:"This page is only for tracking your request.",loading:"Retrieving request status…",invalid:"This tracking link is invalid or no longer available. Check the link you received.",unavailable:"The request status is temporarily unavailable. Please try again later.",received:"Request received",under_review:"Under review",accepted:"Request approved",now:"Current",finalState:"Final status",stDone:"Completed",stNext:"Upcoming",rejected:"Request rejected",dateError:"Unavailable",noHistory:"No status updates have been recorded yet.",updated:"Request status updated.",language:"العربية"}
 };
 var lang=(navigator.language||"").toLowerCase().startsWith("ar")?"ar":"en";
 var token=location.hash.slice(1);
@@ -107,6 +125,28 @@ return new Intl.DateTimeFormat(lang==="ar"?"ar-LY":"en-GB",{dateStyle:"medium",t
 function statusLabel(value){
 return ["received","under_review","accepted","rejected"].includes(value)?tr(value):"—";
 }
+var ORDER=["received","under_review","accepted"];
+function lastAt(tl,st){
+for(var i=tl.length-1;i>=0;i--){if(tl[i]&&typeof tl[i]==="object"&&tl[i].status===st&&typeof tl[i].at==="string")return tl[i].at}
+return null;
+}
+function buildSteps(data,tl){
+var st=data.status,steps=[];
+function at(k){var v=lastAt(tl,k);return v===null&&k==="received"&&typeof data.received_at==="string"?data.received_at:v}
+if(st==="rejected"){
+steps.push({key:"received",state:"done",at:at("received")});
+if(lastAt(tl,"under_review")!==null)steps.push({key:"under_review",state:"done",at:at("under_review")});
+steps[steps.length-1].toRej=true;
+steps.push({key:"rejected",state:"rejected",at:at("rejected")});
+return steps;
+}
+var ci=ORDER.indexOf(st);
+if(ci<0)return steps;
+ORDER.forEach(function(k,i){
+steps.push({key:k,state:i<ci?"done":i===ci?"current":"next",final:k==="accepted"&&i===ci,at:i<=ci?at(k):null});
+});
+return steps;
+}
 function render(data){
 if(!data||typeof data!=="object")throw new Error("invalid");
 safeText("requestNo",data.request_no);
@@ -114,20 +154,39 @@ safeText("serviceType",data.service_type);
 safeText("serviceName",data.service_name);
 safeText("receivedAt",formatDate(data.received_at));
 document.getElementById("status").textContent=statusLabel(data.status);
+var statusEl=document.getElementById("status");
+statusEl.className="status"+(data.status==="rejected"?" bad":"");
 var list=document.getElementById("timeline");
 list.replaceChildren();
 var timeline=Array.isArray(data.timeline)?data.timeline:[];
-timeline.forEach(function(item){
-if(!item||typeof item!=="object")return;
+var steps=buildSteps(data,timeline);
+steps.forEach(function(step,i){
 var li=document.createElement("li");
-var strong=document.createElement("strong");
-var time=document.createElement("time");
-strong.textContent=statusLabel(item.status);
-time.textContent=formatDate(item.at);
-li.append(strong,time);
+li.className=step.state+(step.final?" final":"")+(step.toRej?" toRej":"");
+if(step.state==="current")li.setAttribute("aria-current","step");
+var node=document.createElement("span");
+node.className="node";
+node.setAttribute("aria-hidden","true");
+node.textContent=step.state==="done"||step.final?"\u2713":step.state==="rejected"?"\u2715":String(i+1);
+var body=document.createElement("div");
+body.className="body";
+var t=document.createElement("div");
+t.className="t";
+var title=document.createElement("span");
+title.textContent=statusLabel(step.key);
+t.appendChild(title);
+var chipKey=step.state==="rejected"?"finalState":step.state==="current"?"now":"";
+if(chipKey){var chip=document.createElement("span");chip.className="chip";chip.textContent=tr(chipKey);t.appendChild(chip)}
+var hidden=document.createElement("span");
+hidden.className="sr";
+hidden.textContent=step.state==="done"?tr("stDone"):step.state==="next"?tr("stNext"):"";
+t.appendChild(hidden);
+body.appendChild(t);
+if(step.at){var time=document.createElement("time");time.setAttribute("datetime",step.at);time.textContent=formatDate(step.at);body.appendChild(time)}
+li.append(node,body);
 list.appendChild(li);
 });
-if(!timeline.length){
+if(!steps.length){
 var li=document.createElement("li");
 li.textContent=tr("noHistory");
 list.appendChild(li);
