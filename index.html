@@ -565,7 +565,7 @@ fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.
 .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {s:r.status,j:j}})})
 .catch(function(){return {s:0,j:{}}})
 .then(function(o){clearTimeout(tm);var s=o.s,j=o.j||{};
-if(s===200||s===201){ok.textContent=j.request_no?R.ok+j.request_no:R.ok2;if(j.tracking_url){try{var tu=new URL(j.tracking_url);if(tu.origin===location.origin&&tu.pathname==="/track/"&&/^#[A-Za-z0-9_-]{43}$/.test(tu.hash)){var tl=document.createElement("a");tl.href=tu.href;tl.textContent=L==="ar"?"رابط متابعة الطلب":"Track your request";tl.target="_blank";tl.rel="noopener noreferrer";tl.style.display="block";tl.style.marginTop="8px";ok.appendChild(tl)}}catch(_){}}["rD","rD2","rX","rN","rB","rP","rPh"].forEach(function(i){$(i).value=""});$("rT").value="";fillS()}
+if(s===200||s===201){ok.textContent=j.request_no?R.ok+j.request_no:R.ok2;if(j.tracking_url){try{var tu=new URL(j.tracking_url);if(tu.origin===location.origin&&tu.pathname==="/track.html"&&/^#[A-Za-z0-9_-]{43}$/.test(tu.hash)){var tl=document.createElement("a");tl.href=tu.href;tl.textContent=L==="ar"?"رابط متابعة الطلب":"Track your request";tl.target="_blank";tl.rel="noopener noreferrer";tl.style.display="block";tl.style.marginTop="8px";ok.appendChild(tl)}}catch(_){}}["rD","rD2","rX","rN","rB","rP","rPh"].forEach(function(i){$(i).value=""});$("rT").value="";fillS()}
 else if(s===403){e.textContent=R.cap}
 else if(s===422){var c=j.error||"";e.textContent=c==="invalid_phone"?R.e_phone:c==="invalid_name"?R.e_name:/date/.test(c)?R.e_date:R.e_gen}
 else if(s===429){e.textContent=R.rate;wb.hidden=false}
